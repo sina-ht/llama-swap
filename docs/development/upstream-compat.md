@@ -50,6 +50,7 @@ Three packages are involved:
 | Prober | Matches | Reads |
 | --- | --- | --- |
 | `llamaServerProber` | `owned_by` `llamacpp` | `/v1/models`, `/props` |
+| `citronProber` | `owned_by` `citron` | `/v1/models`, `/props` (reuses the llama-server probe; Citron serves the same `/props` shape) |
 | `halogenProber` | `owned_by` `halogen` | `/v1/models`, `/health` |
 | `hipfireProber` | `owned_by` `hipfire` | `/v1/models` (no context length reported) |
 | `tensorFoldProber` | `owned_by` `tensorfold` | `/v1/models` (context optional) |

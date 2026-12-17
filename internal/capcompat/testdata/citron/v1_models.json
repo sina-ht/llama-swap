@@ -1,0 +1,11 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "Qwen4-35B-A3B-Uncensored",
+      "object": "model",
+      "created": 1797434706,
+      "owned_by": "citron"
+    }
+  ]
+}

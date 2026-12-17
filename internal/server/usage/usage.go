@@ -49,7 +49,7 @@ type usageParser interface {
 // format llama-swap knows.
 func extractorFor(u hint.Upstream) usageExtractor {
 	switch u {
-	case hint.LlamaServer:
+	case hint.LlamaServer, hint.Citron:
 		return llamaServerExtractor{}
 	case hint.Gufo:
 		return gufoExtractor{}

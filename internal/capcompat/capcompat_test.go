@@ -79,6 +79,11 @@ import (
 // neuralwatt/v1_models.json is a capture from https://api.neuralwatt.com/v1/models,
 // trimmed to the deepseek-v4.1-flash entry and its top-level metadata shape.
 
+// citron/v1_models.json and citron/props.json are verbatim captures from a
+// running Citron (a Ruby + Vulkan Qwen4 engine). props.json elides the large
+// chat_template string the prober never reads; the listing omits the context
+// length, so capabilities come from /props.
+
 // fixture reads a testdata file.
 func fixture(t *testing.T, parts ...string) []byte {
 	t.Helper()
@@ -421,6 +426,46 @@ func TestCapcompat_DetectLlamaServerNoModalities(t *testing.T) {
 	assert.False(t, info.Capabilities.Tools, "no caps and no template, so no tool signal")
 	assert.Equal(t, 4096, info.Capabilities.Context)
 	assert.Contains(t, buf.String(), "has no modalities")
+}
+
+// Verbatim /v1/models and /props from a running Citron (chat_template elided,
+// as in the llama-server capture fixtures). The listing names it owned_by
+// "citron" with no context length, so it is recognised by that owner; its
+// /props is the llama-server shape, so the capabilities come from there.
+func TestCapcompat_DetectCitron(t *testing.T) {
+	up := newUpstream(t, map[string][]byte{
+		"/v1/models": fixture(t, "citron", "v1_models.json"),
+		"/props":     fixture(t, "citron", "props.json"),
+	})
+
+	info, err := Detect(context.Background(), up.client(t), "Qwen4-35B-A3B-Uncensored")
+	require.NoError(t, err)
+
+	assert.Equal(t, hint.Citron, info.Upstream)
+	assert.True(t, info.Upstream.Known())
+	assert.Equal(t, []string{"text"}, info.Capabilities.In, "a text-only build reports every modality false")
+	assert.Equal(t, []string{"text"}, info.Capabilities.Out)
+	assert.False(t, info.Capabilities.Tools, "the caps report no tool support")
+	assert.Equal(t, 262144, info.Capabilities.Context, "context comes from /props, not the listing")
+	assert.True(t, info.Capabilities.Reasoning, "reasoning_effort_levels is present")
+	assert.Equal(t, []string{"off", "low", "high", "xhigh"}, info.Capabilities.ReasoningEfforts)
+	require.NoError(t, info.Capabilities.Validate())
+}
+
+// A llama-swap model id that Citron does not know by that name, with no
+// useModelName set: the owner match still names it and the listing entry is
+// read for what the listing can say.
+func TestCapcompat_DetectCitronUnknownName(t *testing.T) {
+	up := newUpstream(t, map[string][]byte{
+		"/v1/models": fixture(t, "citron", "v1_models.json"),
+		"/props":     fixture(t, "citron", "props.json"),
+	})
+
+	info, err := Detect(context.Background(), up.client(t), "Qwen4-35B-A3B_Uncensored-Q8_0-citron-i")
+	require.NoError(t, err)
+
+	assert.Equal(t, hint.Citron, info.Upstream)
+	assert.Equal(t, 262144, info.Capabilities.Context)
 }
 
 func TestCapcompat_DetectReasoningMetadata(t *testing.T) {

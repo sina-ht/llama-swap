@@ -1,0 +1,29 @@
+{
+  "role": "model",
+  "model_alias": "Qwen4-35B-A3B-Uncensored",
+  "model_path": "Qwen4-35B-A3B-Uncensored-Q8_0-00001-of-00002.gguf",
+  "total_slots": 1,
+  "modalities": {
+    "vision": false,
+    "audio": false,
+    "video": false
+  },
+  "chat_template_caps": {
+    "reasoning_effort_levels": ["off", "low", "high", "xhigh"]
+  },
+  "default_generation_settings": {
+    "n_ctx": 262144,
+    "params": {
+      "reasoning_effort": "high",
+      "seed": -1,
+      "n_predict": -1,
+      "temperature": 1.0,
+      "reasoning_temperature": null,
+      "top_k": 20,
+      "top_p": 0.95,
+      "min_p": 0.0,
+      "presence_penalty": 0.0,
+      "repeat_penalty": 1.0
+    }
+  }
+}
